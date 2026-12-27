@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>পড়ার খাতা</title>
+<meta name="claude:search" content="বাংলা স্টাডি অ্যাপ: পড়ার তালিকা, পড়া ও ক্লাসের টাইমার, নামাজের সময় ও রিমাইন্ডার, ড্যাশবোর্ড, বন্ধুদের তালিকা ও ফ্ল্যাশকার্ড। খাতার পাতার মতো নকশা। A Bengali study planner with a study timer, prayer times, dashboard and flashcards.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f7fafc;--ink:#14284b;--rule:#cfe0ee;--margin:#d6455a;--mark:#ffe36e;--card:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#10192b;--ink:#e6eefb;--rule:#263856;--margin:#f07587;--mark:#6b5a12;--card:#182540;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#10192b;--ink:#e6eefb;--rule:#263856;--margin:#f07587;--mark:#6b5a12;--card:#182540;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper) repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);color:var(--ink);font:16px/1.6 'Hind Siliguri',sans-serif}
+main{max-width:520px;margin:auto;min-height:100vh;padding:20px 16px 40px 40px;border-left:2px solid var(--margin);position:relative;left:8px;width:calc(100% - 8px)}
+h1{font:400 2rem 'Tiro Bangla',serif;margin:0 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+button,input,select{font:inherit;color:inherit;border:1.5px solid var(--ink);border-radius:6px;background:var(--card);padding:8px 12px}
+button{cursor:pointer}
+nav button{flex:1 0 30%;padding:8px 4px}
+button[aria-pressed=true]{background:var(--mark);font-weight:600}
+:focus-visible{outline:3px solid var(--margin)}
+form{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+ul{list-style:none;padding:0}
+li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
+li span{flex:1;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;opacity:.6}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.x{border:0;background:none}
+#clock{font:400 3.6rem 'Tiro Bangla',serif;text-align:center}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+#card{width:100%;min-height:180px;font-size:1.3rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.huz{display:flex;gap:10px;align-items:center}.huz b{font-size:3rem}.huz p{background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:8px 12px;margin:0 0 12px;flex:1}
+button:disabled{opacity:.45}button[aria-pressed=true]:disabled{opacity:1}select{width:100%}h2{font-size:1.2rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>স্টাডি ট্র্যাকার</h1>
+<form id="nf"><input id="name" placeholder="শিক্ষার্থীর নাম" aria-label="শিক্ষার্থীর নাম" maxlength="30"><button>নাম সেভ করুন</button></form>
+<div class="huz"><b aria-hidden="true">👳‍♂️</b><p id="say" role="status"></p></div>
+<nav>
+<button data-t="tasks" aria-pressed="true">পড়ার তালিকা</button>
+<button data-t="timer" aria-pressed="false">টাইমার</button>
+<button data-t="pray" aria-pressed="false">নামাজ</button>
+<button data-t="dash" aria-pressed="false">ড্যাশবোর্ড</button>
+<button data-t="cards" aria-pressed="false">ফ্ল্যাশকার্ড</button>
+</nav>
+
+<section id="tasks">
+<form id="tf"><input id="ti" required placeholder="যেমন: গণিত, অধ্যায় ৩" aria-label="কী পড়বেন"><button>তালিকায় যোগ করুন</button></form>
+<div id="sum"></div>
+<ul id="list"></ul>
+</section>
+
+<section id="timer" hidden>
+<div id="clock" role="timer"></div>
+<div class="row"><button data-k="study">পড়া শুরু</button><button data-k="class">অনলাইন ক্লাস শুরু</button><button id="end">শেষ করুন</button></div>
+<p>শুরু করার পর অ্যাপ থেকে বের হয়ে ক্লাস করতে পারেন, সময় গোনা চলবে। শেষ হলে ফিরে এসে "শেষ করুন" চাপুন।</p>
+<p><strong>মনোযোগ রাখতে:</strong> এই অ্যাপ অন্য অ্যাপ বন্ধ করতে পারে না। পড়ার আগে ফোনের Focus mode (Android: Settings → Digital Wellbeing) থেকে Facebook ও Instagram বন্ধ রাখুন।</p>
+</section>
+
+<section id="pray" hidden>
+<select id="city" aria-label="শহর"></select>
+<ul id="times"></ul>
+<div class="row"><button id="snd">অ্যালার্মের শব্দ চালু করুন</button></div>
+<p>সময়গুলো হিসাব করা আনুমানিক ওয়াক্ত শুরুর সময় (করাচি পদ্ধতি, আসর হানাফি)। জামাতের সময় মসজিদে জেনে নিন। অ্যাপ বন্ধ থাকলে অ্যালার্ম বাজবে না।</p>
+</section>
+
+<section id="dash" hidden>
+<p id="stats"></p>
+<ul id="week"></ul>
+<h2>বন্ধুরা (শেষ ৭ দিন)</h2>
+<ul id="friends"></ul>
+<p>বন্ধুকে আমন্ত্রণ করতে এই পেজের Share বাটন ব্যবহার করুন। যাদের সাথে শেয়ার করবেন, তারা আপনার নাম ও পড়ার ঘণ্টা দেখতে পাবে।</p>
+</section>
+
+<section id="cards" hidden>
+<button id="card"></button>
+<div class="row"><button id="prev">আগেরটি</button><button id="next">পরেরটি</button><button id="del">কার্ডটি মুছুন</button></div>
+<form id="cf"><input id="q" required placeholder="প্রশ্ন" aria-label="প্রশ্ন"><input id="a" required placeholder="উত্তর" aria-label="উত্তর"><button>কার্ড যোগ করুন</button></form>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+let data={tasks:[],cards:[],sessions:0};
+try{data=Object.assign(data,JSON.parse(localStorage.getItem('khata'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('khata',JSON.stringify(data))}catch(e){}};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>{
+    x.setAttribute('aria-pressed',x===b);
+    $('#'+x.dataset.t).hidden=x!==b;
+  });
+});
+
+function tasks(){
+  const list=$('#list');list.textContent='';
+  data.tasks.forEach((t,i)=>{
+    const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),x=document.createElement('button');
+    li.className=t.done?'done':'';
+    c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label',t.text);
+    c.onchange=()=>{t.done=c.checked;save();tasks()};
+    s.textContent=t.text;
+    x.className='x';x.textContent='মুছুন';
+    x.onclick=()=>{data.tasks.splice(i,1);save();tasks()};
+    li.append(c,s,x);list.append(li);
+  });
+  const d=data.tasks.filter(t=>t.done).length;
+  $('#sum').textContent=data.tasks.length?`${bn(data.tasks.length)}টির মধ্যে ${bn(d)}টি শেষ`:'আজ কী পড়বেন, তা ওপরে লিখে যোগ করুন।';
+}
+$('#tf').onsubmit=e=>{e.preventDefault();const v=$('#ti').value.trim();if(!v)return;data.tasks.push({text:v,done:false});e.target.reset();save();tasks()};
+
+const day=(back=0)=>new Date(Date.now()+216e5-back*864e5).toISOString().slice(0,10);
+data.log=data.log||{};
+const hm=s=>`${bn(Math.floor(s/3600))} ঘণ্টা ${bn(Math.floor(s%3600/60))} মিনিট`;
+const item=(box,a,b)=>{const li=document.createElement('li'),s=document.createElement('span'),v=document.createElement('b');s.textContent=a;v.textContent=b;li.append(s,v);box.append(li)};
+const sum=(log,k)=>[0,1,2,3,4,5,6].reduce((t,i)=>{const d=log[day(i)]||{};return t+(k?d[k]||0:(d.study||0)+(d.class||0))},0);
+function clock(){
+  const r=data.run,s=r?Math.floor((Date.now()-r.at)/1000):0;
+  $('#clock').textContent=bn([s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':'));
+  document.querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('aria-pressed',!!r&&r.k===b.dataset.k);b.disabled=!!r});
+  $('#end').disabled=!r;
+}
+function dash(){
+  const all=Object.values(data.log).reduce((t,d)=>t+(d.study||0)+(d.class||0),0),t=data.log[day()]||{};
+  $('#stats').textContent=`${data.name?data.name+' — ':''}আজ: ${hm((t.study||0)+(t.class||0))}। ৭ দিনে পড়া: ${hm(sum(data.log,'study'))}, ক্লাস: ${hm(sum(data.log,'class'))}। সব মিলিয়ে: ${hm(all)}।`;
+  $('#week').textContent='';
+  for(let i=0;i<7;i++){const d=data.log[day(i)]||{};item($('#week'),bn(day(i)),hm((d.study||0)+(d.class||0)))}
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{data.run={k:b.dataset.k,at:Date.now()};save();clock()});
+$('#end').onclick=()=>{const r=data.run;if(!r)return;const d=day(),o=data.log[d]=data.log[d]||{};o[r.k]=(o[r.k]||0)+Math.floor((Date.now()-r.at)/1000);delete data.run;save();clock();dash();share()};
+
+let db,uid;
+async function share(){
+  if(!db||!uid||!data.name)return;
+  const days={};for(let i=0;i<7;i++)if(data.log[day(i)])days[day(i)]=data.log[day(i)];
+  try{await db.doc('board/'+uid).set({name:data.name,days})}catch(e){$('#say').textContent='বন্ধুদের তালিকায় তথ্য পাঠানো যায়নি।'}
+}
+$('#name').value=data.name||'';
+$('#nf').onsubmit=e=>{e.preventDefault();data.name=$('#name').value.trim();save();dash();share();greet()};
+const greet=()=>$('#say').textContent=`আসসালামু আলাইকুম${data.name?', '+data.name:''}! মন দিয়ে পড়ুন, সময়মতো নামাজ পড়ুন।`;
+(async()=>{
+  try{
+    db=await window.claude?.use('db');const user=await window.claude?.use('user');uid=user&&await user.id();
+    if(!db)return item($('#friends'),'শেয়ার করা তালিকা এখন পাওয়া যাচ্ছে না','');
+    db.collection('board').onSnapshot(s=>{
+      const box=$('#friends');box.textContent='';
+      s.docs.map(d=>d.data()).map(f=>[String(f.name),sum(f.days||{})]).sort((a,b)=>b[1]-a[1]).forEach(f=>item(box,f[0],hm(f[1])));
+    },()=>{});
+  }catch(e){}
+})();
+
+const cities={'ঢাকা':[23.81,90.41],'চট্টগ্রাম':[22.36,91.78],'রাজশাহী':[24.37,88.6],'খুলনা':[22.85,89.54],'সিলেট':[24.89,91.87],'বরিশাল':[22.70,90.35],'রংপুর':[25.74,89.28],'ময়মনসিংহ':[24.75,90.41]};
+Object.keys(cities).forEach(c=>$('#city').add(new Option(c,c)));
+$('#city').value=cities[data.city]?data.city:'ঢাকা';
+function prayers(){
+  const [lat,lon]=cities[$('#city').value],R=Math.PI/180,date=day(),base=Date.parse(date+'T00:00:00Z');
+  const d=base/864e5+.25-10957.5,g=(357.529+.98560028*d)*R,q=280.459+.98564736*d;
+  const L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=(23.439-36e-8*d)*R;
+  const ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R,dec=Math.asin(Math.sin(e)*Math.sin(L));
+  const eq=((((q-ra)%360)+540)%360-180)/15,noon=12-lon/15-eq;
+  const ha=a=>Math.acos((Math.sin(a*R)-Math.sin(lat*R)*Math.sin(dec))/(Math.cos(lat*R)*Math.cos(dec)))/R/15;
+  const asr=Math.atan(1/(2+Math.tan(Math.abs(lat*R-dec))))/R;
+  return [['ফজর',noon-ha(-18)],['যোহর',noon+2/60],['আসর',noon+ha(asr)],['মাগরিব',noon+ha(-.833)+2/60],['এশা',noon+ha(-18)]].map(([n,h])=>[n,base+h*36e5]);
+}
+const fmt=t=>bn(new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Dhaka'}).replace(/ [AP]M/,''));
+function showTimes(){$('#times').textContent='';prayers().forEach(p=>item($('#times'),p[0],fmt(p[1])))}
+$('#city').onchange=()=>{data.city=$('#city').value;save();showTimes()};
+let audio,rung='',today=day();
+function beep(){if(!audio)return;for(let i=0;i<8;i++){const o=audio.createOscillator(),t=audio.currentTime+i*.6;o.frequency.value=880;o.connect(audio.destination);o.start(t);o.stop(t+.3)}}
+$('#snd').onclick=()=>{audio=audio||new AudioContext();audio.resume();beep();$('#snd').textContent='শব্দ চালু আছে'};
+setInterval(()=>{
+  clock();
+  if(day()!==today){today=day();showTimes();dash()}
+  prayers().forEach(([n,t])=>{const k=today+n,x=Date.now()-t;if(x>=0&&x<6e4&&rung!==k){rung=k;$('#say').textContent=`${n} নামাজের সময় হয়েছে। পড়ায় একটু বিরতি দিয়ে নামাজ পড়ে নিন।`;beep()}});
+},1000);
+greet();showTimes();dash();clock();
+
+let n=0,back=false;
+function card(){
+  const c=data.cards[n];
+  $('#card').textContent=c?`${back?'উত্তর':'প্রশ্ন'} (${bn(n+1)}/${bn(data.cards.length)})\n\n${back?c.a:c.q}\n\n${back?'':'উত্তর দেখতে চাপুন'}`:'এখনো কোনো কার্ড নেই। নিচে প্রশ্ন ও উত্তর লিখে যোগ করুন।';
+}
+const move=d=>{const l=data.cards.length;if(l)n=(n+d+l)%l;back=false;card()};
+$('#card').onclick=()=>{back=!back;card()};
+$('#prev').onclick=()=>move(-1);
+$('#next').onclick=()=>move(1);
+$('#del').onclick=()=>{data.cards.splice(n,1);n=Math.max(0,Math.min(n,data.cards.length-1));back=false;save();card()};
+$('#cf').onsubmit=e=>{e.preventDefault();data.cards.push({q:$('#q').value.trim(),a:$('#a').value.trim()});n=data.cards.length-1;back=false;e.target.reset();save();card()};
+
+tasks();card();
+</script>
+</body>
+</html>
