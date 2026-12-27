@@ -1,0 +1,15 @@
+{
+  "name": "স্টাডি ট্র্যাকার",
+  "short_name": "স্টাডি ট্র্যাকার",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fdf6e3",
+  "theme_color": "#2e7d32",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
